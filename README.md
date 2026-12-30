@@ -90,3 +90,16 @@ This establishes an order while allowing flexibility across different languages 
 
 - Output contracts
     An output contract defines what a successful response should contain.
+
+
+# Things to keep in mind for Exploration Limit
+Do not limit the agent from learning
+-   The seven dimensions of exploration control
+-   Limit	What it controls
+-   Scope limit	Which parts of the repository are relevant
+-   File limit	How many files should be inspected
+-   Depth limit	How far dependencies should be followed
+-   Tool-call limit	How many inspection operations should be performed
+-   Context budget	How much information enters the model context
+-   Completion condition	When sufficient evidence has been collected
+-   Escalation condition	When to stop, report gaps or request a deeper analysis
