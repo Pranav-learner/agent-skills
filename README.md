@@ -114,3 +114,84 @@ This distinction is extremely important for AI infrastructure engineering.
 | Agent is instructed to follow it | Runtime prevents violations |
 | May be exceeded | Cannot be exceeded through the controlled interface |
 | Depends on model adherence | Depends on deterministic enforcement |
+
+
+# Exploration Strategies
+
+Six core repository exploration strategies:
+
+## 4.1 Exhaustive exploration
+
+Attempts to inspect every file in the repository.
+
+- **Advantages:** Potentially broad coverage.
+- **Disadvantages:** High token consumption, latency, irrelevant context, and difficulty retaining important information.
+- **When to use:** Small, bounded repositories or explicitly requested comprehensive inspections.
+- **Our decision:** Do not use exhaustive exploration for Quick Overview.
+
+## 4.2 Breadth-first exploration
+
+Inspect major components before investigating individual implementations to establish high-level architecture (for example, understanding how `apps/` (`frontend/`, `backend/`, `worker/`), `packages/` (`shared/`, `database/`), and `infrastructure/` relate in a monorepo before reading every service).
+
+- **Best suited for:** Quick Overview and initial onboarding.
+
+## 4.3 Depth-first exploration
+
+Follow one meaningful execution path through the system instead of exploring unrelated branches, establishing how an actual feature works:
+
+```text
+POST /orders → OrderController.create() → OrderService.createOrder() → OrderRepository.save() → Database
+```
+
+- **Best suited for:** Feature Deep Dive, representative workflow tracing, and debugging.
+
+## 4.4 Entry-point-driven exploration
+
+Start from known execution entry points and follow relevant registrations, imports, and calls—preventing the agent from guessing architecture from folder names.
+
+| Repository type | Starting evidence |
+| :--- | :--- |
+| FastAPI | ASGI application and router registration |
+| Spring Boot | Main application class and configuration |
+| Express | Server bootstrap and route mounting |
+| React | Application bootstrap and routing |
+| Go | `main()` and registered handlers |
+| CLI | Command dispatcher |
+| Library | Public exports |
+| Background worker | Consumer or job registration |
+
+## 4.5 Hypothesis-driven exploration
+
+Form a tentative hypothesis and search for evidence that confirms or disproves it (closely related to systematic debugging and scientific reasoning).
+
+- **Example:** `package.json` lists Redis → **Hypothesis:** caching → **Evidence search:** inspect Redis imports, initialization, and call sites → **Finding:** used for background job queues → **Conclusion:** caching hypothesis disproved.
+
+## 4.6 Budget-aware exploration
+
+Weigh the value of additional evidence against resource consumption (foundation of context optimization). Before another inspection, consider:
+
+- Which unresolved question will this inspection answer?
+- Is that question relevant to the requested scope?
+- Is there a smaller or more direct source of evidence?
+- Do we already have sufficient information?
+- Would additional exploration materially improve the answer?
+
+## 5. Our selected strategy — Hybrid exploration
+
+We will not implement one exploration strategy exclusively.
+
+Instead, Quick Overview will combine several strategies.
+
+- **Phase 1 — Scope and inventory:** Identify repository type and major components *(Bounded breadth-first)*
+- **Phase 2 — Entry points and architecture:** Inspect bootstrap, registration and dependencies *(Entry-point-driven)*
+- **Phase 3 — Representative workflow:** Follow one actual execution path *(Targeted depth-first)*
+- **Phase 4 — Evidence verification:** Resolve important conflicting or missing evidence *(Hypothesis-driven)*
+
+**Sufficient evidence or budget exhausted?**
+
+- **Yes:** Generate report; include unresolved gaps.
+- **No:** Targeted inspection; reassess evidence and budget.
+
+Budget awareness applies throughout every phase.
+
+This is our first meaningful agent workflow design. Later, in Stage 3, we can translate similar behavior into an execution state machine.
