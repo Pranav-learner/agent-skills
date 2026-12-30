@@ -195,3 +195,26 @@ Instead, Quick Overview will combine several strategies.
 Budget awareness applies throughout every phase.
 
 This is our first meaningful agent workflow design. Later, in Stage 3, we can translate similar behavior into an execution state machine.
+
+## 6. Coverage-First Exploration & Budget Allocation
+
+### The problem with a flat stopping rule
+A naive budget cutoff creates two failure modes:
+- **Lopsided coverage:** If the agent explores sequentially and spends its budget deep-diving into the first module it sees, it hits the limit before ever inspecting entry points or workflows—leaving entire sections blank.
+- **Unbounded searching:** If stopping conditions list required outputs without a concrete budget or pre-inspection check, the agent keeps reading files trying to eliminate every uncertainty.
+
+### The solution: Coverage first, depth scaled to budget
+Instead of exploring until the budget runs out, **guarantee an attempt at broad coverage first**, then scale depth using whatever budget remains (while reserving separate capacity for report synthesis):
+
+1. **Pass 1 — Minimum viable coverage (~40% of exploration budget):** Establish a preliminary understanding of every core area (product purpose, layout, stack, entry points, major components, and a workflow candidate).
+2. **Pass 2 — Adaptive depth (~40%):** Trace one representative workflow and key component relationships according to relevance and remaining budget.
+3. **Pass 3 — Evidence verification (~20%):** Resolve material contradictions, verify critical claims, and document remaining gaps.
+
+*These 40/40/20 splits are flexible starting guides, not rigid quotas—if a small repo finishes Pass 1 in 15%, unused budget shifts to depth or the agent finishes early.*
+
+### Coverage ledger & per-step stopping gate
+To decide what to inspect next without guessing, maintain a lightweight **coverage ledger** tracking each required area as `Verified`, `Partial`, `Unknown`, or `Not applicable`. Before every additional inspection:
+- Identify the specific evidence gap it addresses and confirm it matters to the requested scope.
+- Check remaining exploration budget and prefer the smallest sufficient source of evidence.
+- Stop immediately once core areas have sufficient evidence, further reads add little value, access is blocked, or the budget is reached—and scale the report's detail to the evidence actually collected.
+
