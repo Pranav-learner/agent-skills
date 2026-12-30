@@ -166,24 +166,52 @@ step, component relationship, or material architectural fact.
 Stop following unrelated branches, utility functions, and
 implementation details that do not improve the requested overview.
 
-### 5.6 Stopping Conditions
+### 5.6 Coverage-Aware Exploration and Stopping
 
-Stop exploration when either condition is satisfied:
+Prioritize minimum viable coverage across all required
+overview areas before investigating individual areas in depth.
 
-A. Sufficient evidence exists to explain:
+Use three exploration passes:
 
-- Product purpose.
-- Principal technology stack.
-- Major components and relationships.
-- Relevant entry points.
-- One representative workflow.
-- Material uncertainties.
+1. Establish preliminary coverage of product purpose,
+   repository layout, stack, entry points, major components,
+   and a representative workflow candidate.
 
-B. The exploration budget is exhausted, access is unavailable,
-or further inspection cannot reasonably resolve the remaining gaps.
+2. Allocate remaining resources to workflow tracing and
+   important component relationships according to relevance
+   and evidence gaps.
 
-Do not continue searching merely to eliminate every uncertainty.
+3. Verify critical claims and resolve material contradictions.
 
+Use approximately 40%, 40%, and 20% of the exploration
+budget as flexible initial allocations, not mandatory quotas.
+
+Track each required area as verified, partial, unknown,
+or not applicable.
+
+Before every additional inspection:
+
+- Identify the specific evidence gap it will address.
+- Check whether that gap matters to the requested overview.
+- Check the remaining exploration budget.
+- Prefer the smallest sufficient source of evidence.
+
+Stop repository inspection immediately when:
+
+- Required overview areas have sufficient evidence; or
+- No remaining inspection would materially improve the
+  requested overview; or
+- An exploration limit is reached; or
+- Access or available evidence prevents further verification.
+
+Do not exhaust the budget unnecessarily or exceed it to
+complete missing sections.
+
+Scale the depth of the report to the evidence collected.
+Preserve all applicable core sections, marking incomplete
+or unsupported findings explicitly.
+
+Reserve sufficient capacity for synthesis and reporting.
 ### 5.7 Budget Exhaustion
 
 If the budget is exhausted before sufficient evidence is collected:
