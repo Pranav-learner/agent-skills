@@ -103,3 +103,14 @@ Do not limit the agent from learning
 -   Context budget	How much information enters the model context
 -   Completion condition	When sufficient evidence has been collected
 -   Escalation condition	When to stop, report gaps or request a deeper analysis
+
+## Soft limits vs hard limits
+
+This distinction is extremely important for AI infrastructure engineering.
+
+| Soft limit | Hard limit |
+| :--- | :--- |
+| Written in skill instructions | Enforced programmatically |
+| Agent is instructed to follow it | Runtime prevents violations |
+| May be exceeded | Cannot be exceeded through the controlled interface |
+| Depends on model adherence | Depends on deterministic enforcement |
